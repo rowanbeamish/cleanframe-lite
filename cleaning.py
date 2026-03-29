@@ -32,14 +32,17 @@ def try_infer_series_type(series: pd.Series) -> pd.Series:
     if non_null.empty:
         return series
 
+    # Try numeric first
     numeric_candidate = pd.to_numeric(series, errors="coerce")
-    numeric_success_rate = numeric_candidate.notna().mean()
+    numeric_success_rate = numeric_candidate.notna().sum() / len(non_null)
     if numeric_success_rate >= 0.8:
         return numeric_candidate
 
-    datetime_candidate = pd.to_datetime(series, errors="coerce")
-    datetime_success_rate = datetime_candidate.notna().mean()
-    if datetime_success_rate >= 0.8:
+    # Try datetime with mixed formats
+    datetime_candidate = pd.to_datetime(
+        series, errors="coerce", format="mixed")
+    datetime_success_rate = datetime_candidate.notna().sum() / len(non_null)
+    if datetime_success_rate >= 0.6:
         return datetime_candidate
 
     return series
@@ -54,6 +57,10 @@ def clean_dataframe(df: pd.DataFrame) -> pd.DataFrame:
 
     for col in cleaned.columns:
         cleaned[col] = try_infer_series_type(cleaned[col])
+
+    for col in cleaned.columns:
+        if pd.api.types.is_datetime64_any_dtype(cleaned[col]):
+            cleaned[col] = cleaned[col].dt.strftime("%Y-%m-%d")
 
     cleaned = cleaned.drop_duplicates()
 
