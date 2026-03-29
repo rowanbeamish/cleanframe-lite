@@ -54,7 +54,7 @@ except Exception as exc:
     st.stop()
 
 st.subheader("Raw data preview")
-st.dataframe(df_raw.head(20), use_container_width=True)
+st.dataframe(df_raw.head(20), width='stretch')
 
 if st.button("Clean data", type="primary"):
     try:
@@ -76,7 +76,7 @@ if st.button("Clean data", type="primary"):
     )
 
     st.subheader("Cleaned data preview")
-    st.dataframe(df_clean.head(20), use_container_width=True)
+    st.dataframe(df_clean.head(20), width='stretch')
 
     before_col, after_col = st.columns(2)
 
